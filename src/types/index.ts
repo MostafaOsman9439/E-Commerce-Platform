@@ -1,4 +1,4 @@
-// The Shape Of One Product Matches What Fake Store API Returns
+// The shape of one product, matching a row in the Supabase products table
 export interface Product {
   id: number
   title: string
