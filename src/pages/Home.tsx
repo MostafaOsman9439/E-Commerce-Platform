@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Sidebar } from '../components/Sidebar'
 import { ProductCard } from '../components/ProductCard'
@@ -6,6 +7,7 @@ import { useCartStore } from '../store/useCartStore'
 import { selectCartCount } from '../store/useCartStore'
 
 export const Home = () => {
+  const [searchTerm, setSearchTerm] = useState('')
   const {
     products,
     categories,
@@ -19,11 +21,17 @@ export const Home = () => {
 
   const totalItems = useCartStore(selectCartCount)
   const addToCart = useCartStore((state) => state.addToCart)
+  const normalizedSearchTerm = searchTerm.trim().toLowerCase()
 
   const filteredProducts = products.filter((product) => {
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory
     const matchesPrice = product.price <= maxPrice
-    return matchesCategory && matchesPrice
+    const matchesSearch =
+      !normalizedSearchTerm ||
+      [product.title, product.category, product.description ?? ''].some((value) =>
+        value.toLowerCase().includes(normalizedSearchTerm)
+      )
+    return matchesCategory && matchesPrice && matchesSearch
   })
 
   return (
@@ -38,20 +46,34 @@ export const Home = () => {
         />
 
         <div className="min-w-0 flex-1">
-          <div className="mb-6 flex flex-col gap-3 rounded-xl border border-gray-100 bg-white p-5 shadow-md sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-6 flex flex-col gap-4 rounded-xl border border-gray-100 bg-white p-5 shadow-md sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-2xl font-bold text-gray-800">
               Available products <span className="text-blue-600">({filteredProducts.length})</span>
             </h1>
 
-            <Link
-              to="/cart"
-              className="inline-flex w-fit items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
-            >
-              <span>Cart</span>
-              <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-bold text-white">
-                {totalItems}
-              </span>
-            </Link>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label className="sr-only" htmlFor="product-search">
+                Search products
+              </label>
+              <input
+                id="product-search"
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Search products..."
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-64"
+              />
+
+              <Link
+                to="/cart"
+                className="inline-flex w-fit items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+              >
+                <span>Cart</span>
+                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-bold text-white">
+                  {totalItems}
+                </span>
+              </Link>
+            </div>
           </div>
 
           {isLoading && (

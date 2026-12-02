@@ -14,6 +14,7 @@ A responsive e-commerce web app built with React, TypeScript, Zustand and Tailwi
 
 - Products are loaded from a Supabase Postgres table, with TypeScript interfaces for the data
 - Filter products by category and maximum price
+- Search products by title, category or description; search works together with the existing filters
 - Product detail pages (`/product/:id`)
 - Cart: add products, change quantities, remove items, clear the cart, and see the automatic total. The cart is saved in the browser (localStorage)
 - Sign up, log in and log out with Supabase Auth (email and password)
@@ -39,7 +40,7 @@ React 19, TypeScript, Vite, Zustand, React Router (HashRouter), Tailwind CSS, Su
 - New users are always customers. The app has no way to make someone an admin, so an admin role has to be set directly in the Supabase database.
 - Email confirmation is turned off for the demo, so sign-up does not verify email addresses and allows unverified or fake emails.
 - The app uses HashRouter, so URLs contain `#` (for example `/#/cart`). This lets page refreshes work on GitHub Pages.
-- Tests cover only the cart store, `ProductCard` and `ProtectedRoute`. The Supabase calls and the admin dashboard have no tests, and there is no CI.
+- Tests cover the cart store, `ProductCard`, `ProtectedRoute` and storefront search. The Supabase calls and the admin dashboard have no tests, and there is no CI.
 
 ---
 
@@ -74,21 +75,22 @@ npm install
 ```
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. In the Supabase SQL editor, run the files in `docs/sql/` in order: `001_products.sql`, `002_profiles.sql`, `003_admin_policies.sql`.
-3. Create a file named `.env.local` in the project root with your project's URL and anon key:
+2. In the Supabase SQL editor, run `001_products.sql`, `002_profiles.sql` and `003_admin_policies.sql` from `docs/sql/`.
+3. To load the 20-product demo catalog, run `004_seed_products.sql`, then `005_catalog_updates.sql`. The seed script inserts 12 products and is not safe to rerun on a database that already contains them. If those 12 products are already present, run only `005_catalog_updates.sql`; it updates their images and adds eight products.
+4. Create a file named `.env.local` in the project root with your project's URL and anon key:
 
 ```bash
 VITE_SUPABASE_URL=your-project-url
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-4. Start the app:
+5. Start the app:
 
 ```bash
 npm run dev
 ```
 
-The store starts empty. To add products, make an admin (sign up in the app, then change that user's `role` to `admin` in the `profiles` table) and use the admin dashboard.
+To manage products after setup, make an admin (sign up in the app, then change that user's `role` to `admin` in the `profiles` table) and use the admin dashboard.
 
 Run the tests with `npm test`.
 
